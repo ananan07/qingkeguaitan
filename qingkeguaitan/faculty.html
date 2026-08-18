@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>师资队伍 - 青州科技大学</title>
+<style>
+/* ==========================================================
+   青州科技大学 · 师资队伍
+   剧情页：林霖教授排第一位（段四证据「林霖的官方资料」）
+   论文致谢 = 女儿动机线索（可选深挖 → 隐藏结局 D）
+   【解谜游戏】本页面为架空虚构内容，与现实无关
+   ========================================================== */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --primary: #0F766E;
+  --primary-deep: #0B4F49;
+  --primary-light: #14B8A6;
+  --bg: #F1F5F9;
+  --ink: #1E293B;
+  --gray-mid: #64748B;
+  --gray-light: #94A3B8;
+  --border: #E2E8F0;
+  --font-sans: "Source Han Sans SC", "Noto Sans SC", "Microsoft YaHei", "微软雅黑", sans-serif;
+  --shadow-sm: 0 1px 3px rgba(30,41,59,0.08);
+  --shadow-md: 0 6px 16px rgba(30,41,59,0.12);
+}
+
+body {
+  font-family: var(--font-sans);
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 14px; line-height: 1.6;
+  min-height: 100vh;
+  display: flex; flex-direction: column;
+}
+.container { flex: 1; }
+a { text-decoration: none; color: inherit; }
+ul { list-style: none; }
+
+/* ========== 顶部导航（沿用官网样式） ========== */
+.navbar {
+  position: sticky; top: 0; z-index: 100;
+  background: #fff; border-bottom: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+}
+.nav-inner {
+  max-width: 1200px; margin: 0 auto; padding: 0 20px;
+  display: flex; align-items: center; gap: 24px; height: 84px;
+}
+.brand { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+.brand .emblem { width: 40px; height: 40px; flex-shrink: 0; }
+.brand .name .cn { font-size: 18px; font-weight: 800; letter-spacing: 1px; white-space: nowrap; }
+.main-nav { display: flex; flex: 1; justify-content: center; gap: 2px; }
+.main-nav span, .main-nav a {
+  display: block; padding: 0 13px; font-size: 15px; font-weight: 500; color: var(--ink);
+  line-height: 84px; white-space: nowrap;
+}
+.main-nav a:hover { color: var(--primary); }
+.main-nav span.on {
+  color: var(--primary); font-weight: 700;
+  box-shadow: inset 0 -3px 0 var(--primary);
+}
+.nav-links { display: flex; align-items: center; gap: 14px; font-size: 13px; flex-shrink: 0; }
+.nav-links a { color: var(--gray-mid); transition: color 0.15s; }
+.nav-links a:hover { color: var(--primary); }
+.nav-links a.home { color: var(--primary); font-weight: 600; }
+
+/* ========== 主体 ========== */
+.container { max-width: 960px; margin: 0 auto; padding: 0 20px; }
+.page-head { padding: 28px 0 18px; }
+.crumb { font-size: 12px; color: var(--gray-light); margin-bottom: 10px; }
+.crumb a:hover { color: var(--primary); }
+.page-title {
+  display: flex; align-items: center; gap: 10px;
+  font-size: 24px; font-weight: 800;
+}
+.page-title::before {
+  content: ''; width: 5px; height: 24px;
+  background: linear-gradient(180deg, var(--primary), var(--primary-light));
+  border-radius: 3px;
+}
+.page-sub { font-size: 13px; color: var(--gray-mid); margin-top: 8px; }
+
+/* ========== 教师卡片 ========== */
+.prof-card {
+  background: #fff; border-radius: 12px;
+  box-shadow: var(--shadow-sm);
+  padding: 26px 28px; margin-bottom: 18px;
+}
+.prof-head { display: flex; gap: 18px; margin-bottom: 16px; }
+.prof-avatar {
+  width: 84px; height: 84px; border-radius: 12px; flex-shrink: 0;
+  background: linear-gradient(135deg, #CBD5E1, #94A3B8);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 34px; color: #fff;
+}
+.prof-name { font-size: 20px; font-weight: 800; }
+.prof-title { font-size: 13px; color: var(--gray-mid); margin-top: 4px; }
+.prof-tags { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 6px; }
+.tag {
+  font-size: 11px; background: #E6F7F5; color: var(--primary);
+  padding: 2px 10px; border-radius: 999px; font-weight: 600;
+}
+.sec-title {
+  font-size: 14px; font-weight: 700; color: var(--gray-mid);
+  margin: 16px 0 8px; padding-bottom: 6px;
+  border-bottom: 1px solid var(--border);
+}
+.sec-list li { padding: 4px 0; font-size: 13px; color: #334155; }
+.paper-item { display: flex; justify-content: space-between; gap: 14px; align-items: baseline; }
+.paper-item .p-title { flex: 1; }
+.paper-item .p-year { color: var(--gray-light); font-size: 12px; flex-shrink: 0; }
+/* 论文条目：仅林霖的论文整行可点开详情（致谢藏在详情正文里，不单独设按钮） */
+#detail-linlin .paper-item { cursor: pointer; padding: 4px 8px; margin: 0 -8px; border-radius: 6px; transition: background 0.15s; }
+#detail-linlin .paper-item:hover { background: #F8FAFC; }
+
+/* 致谢弹层 */
+.ack-mask {
+  position: fixed; inset: 0; z-index: 600;
+  background: rgba(15,23,42,0.5);
+  display: none; align-items: center; justify-content: center;
+  padding: 20px;
+}
+.ack-mask.show { display: flex; }
+.ack-paper {
+  background: #fff; width: 520px; max-width: 100%;
+  border-radius: 10px; padding: 30px 34px;
+  box-shadow: var(--shadow-md);
+  animation: ack-in 0.3s ease;
+}
+@keyframes ack-in {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.paper-t { font-size: 16px; font-weight: 700; color: #1E293B; }
+.paper-meta { font-size: 12px; color: var(--gray-light); margin-top: 4px; }
+.paper-abs { font-size: 13px; color: #334155; text-indent: 2em; line-height: 1.9; }
+.paper-kw { font-size: 12px; color: var(--gray-mid); margin-top: 10px; }
+.paper-ack-sec { margin-top: 14px; border-top: 1px dashed var(--border); padding-top: 2px; }
+.paper-ack-sec .ack-line {
+  font-family: "Kaiti", "楷体", serif; font-size: 15px;
+  line-height: 2.1; color: #334155; text-indent: 2em;
+}
+.ack-view {
+  display: block; margin: 14px auto 0;
+  background: none; border: 1px solid var(--border); color: var(--primary);
+  padding: 6px 22px; border-radius: 999px; font-size: 12px;
+  cursor: pointer; font-family: var(--font-sans); letter-spacing: 1px;
+}
+.ack-view:hover { border-color: var(--primary); background: #F0FDFA; }
+.ack-close {
+  display: block; margin: 20px auto 0; background: var(--primary);
+  color: #fff; border: none; padding: 8px 30px; border-radius: 6px;
+  font-size: 13px; cursor: pointer; font-family: var(--font-sans);
+}
+.ack-close:hover { background: var(--primary-light); }
+
+/* 占位教授（紧凑） */
+.mini-prof {
+  background: #fff; border-radius: 12px;
+  box-shadow: var(--shadow-sm);
+  padding: 16px 22px; margin-bottom: 10px;
+  display: flex; align-items: center; gap: 14px;
+}
+.mini-prof .mp-avatar {
+  width: 46px; height: 46px; border-radius: 50%; flex-shrink: 0;
+  background: linear-gradient(135deg, #E2E8F0, #CBD5E1);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 19px; color: #64748B;
+}
+.mini-prof .mp-name { font-weight: 700; font-size: 15px; }
+.mini-prof .mp-info { font-size: 12px; color: var(--gray-mid); margin-top: 2px; }
+/* 教师卡片：详情直接展示，无折叠交互 */
+.teacher-card { margin-bottom: 14px; }
+
+footer {
+  background: var(--ink); color: #64748B;
+  text-align: center; font-size: 12px;
+  padding: 16px 20px; line-height: 2;
+}
+footer a { color: #94A3B8; }
+footer a:hover { color: var(--primary-light); }
+
+@media (max-width: 720px) {
+  .main-nav { display: none; }
+  .prof-card { padding: 20px 18px; }
+  .prof-head { flex-direction: column; }
+}
+</style>
+</head>
+<body>
+
+<!-- ==================== 顶部导航 ==================== -->
+<header class="navbar">
+  <div class="nav-inner">
+    <a class="brand" href="school-website.html">
+      <svg class="emblem" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="50" cy="50" r="48" fill="#F8FAFC" stroke="#0F766E" stroke-width="3"/>
+        <circle cx="50" cy="50" r="39" fill="#0F766E"/>
+        <ellipse cx="50" cy="52" rx="28" ry="11" fill="none" stroke="#FFFFFF" stroke-width="1.6" transform="rotate(-28 50 52)" opacity="0.9"/>
+        <ellipse cx="50" cy="52" rx="28" ry="11" fill="none" stroke="#FFFFFF" stroke-width="1.6" transform="rotate(62 50 52)" opacity="0.9"/>
+        <circle cx="67" cy="27" r="3" fill="#14B8A6"/>
+        <path d="M26 68 L38 52 L46 64 L50 56 L56 70 L64 58 L74 70 Z" fill="#FFFFFF" opacity="0.92"/>
+        <circle cx="50" cy="66" r="4.5" fill="#0F766E"/>
+      </svg>
+      <span class="name"><span class="cn">青州科技大学</span></span>
+    </a>
+    <div class="main-nav">
+      <a href="school-website.html">学校概况</a><a href="info-disclosure.html">信息公开</a><span class="on">师资队伍</span><span>人才培养</span><span>科研创新</span><span>招生就业</span><span>合作交流</span><a href="forum.html">校园论坛</a>
+    </div>
+    <div class="nav-links">
+      <a href="school-website.html" class="home">返回官网首页</a>
+    </div>
+  </div>
+</header>
+
+<!-- ==================== 主体 ==================== -->
+<div class="container">
+  <div class="page-head">
+    <div class="crumb"><a href="school-website.html">首页</a> › 师资队伍</div>
+    <div class="page-title">师资队伍</div>
+    <div class="page-sub">青州科技大学师资队伍介绍（排名不分先后）</div>
+  </div>
+
+  <!-- 教师列表：初始均为紧凑卡片，点击展开完整资料（手风琴） -->
+  <!-- 王丽芳 -->
+  <div class="prof-card teacher-card">
+    <div class="prof-head">
+      <div class="prof-avatar" style="background:url('images/wanglf.jpg') center 20%/cover no-repeat;"></div>
+      <div>
+        <div class="prof-name">王丽芳</div>
+        <div class="prof-title">教授 · 机械工程学院 · 智能制造与装备</div>
+        <div class="prof-tags">
+          <span class="tag">智能制造</span>
+          <span class="tag">数字孪生</span>
+          <span class="tag">装备可靠性</span>
+        </div>
+      </div>
+    </div>
+    <div class="tc-wrap">
+      <div class="tc-detail">
+      <div class="sec-title">研究方向</div>
+      <ul class="sec-list">
+        <li>1. 智能制造系统与数字孪生技术</li>
+        <li>2. 工业机器人运动控制</li>
+        <li>3. 重大装备可靠性工程</li>
+      </ul>
+      <div class="sec-title">主持科研项目</div>
+      <ul class="sec-list">
+        <li>· 面向复杂工况的数控装备数字孪生关键技术研究（省重点研发计划，2021-2023，在研）</li>
+        <li>· 工业机器人高精度轨迹控制方法研究（国家自然科学基金青年项目，已结题）</li>
+      </ul>
+      <div class="sec-title">代表性论文</div>
+      <ul class="sec-list">
+        <li class="paper-item"><span class="p-title">《数字孪生驱动的数控机床健康管理方法研究》</span><span class="p-year">2021</span></li>
+        <li class="paper-item"><span class="p-title">《基于模型预测控制的机器人轨迹跟踪》</span><span class="p-year">2019</span></li>
+        <li class="paper-item"><span class="p-title">《复杂装备可靠性评估方法综述》</span><span class="p-year">2018</span></li>
+      </ul>
+      <div class="sec-title">联系方式</div>
+      <ul class="sec-list">
+        <li>电子邮箱：wanglf@qzkj.edu.cn</li>
+      </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- 林霖（剧情核心：证据「林霖的官方资料」+ 论文致谢女儿线索） -->
+  <div class="prof-card teacher-card" id="card-linlin">
+    <div class="prof-head">
+      <div class="prof-avatar" style="background: url('images/linlin-portrait.jpg') center 22%/cover no-repeat;"></div>
+      <div>
+        <div class="prof-name">林霖</div>
+        <div class="prof-title">教授 · 博士生导师 · 药理学系</div>
+        <div class="prof-tags">
+          <span class="tag">睡眠与认知功能</span>
+          <span class="tag">神经药理学</span>
+          <span class="tag">校级重点科研项目负责人</span>
+        </div>
+      </div>
+    </div>
+    <div class="tc-wrap">
+      <div class="tc-detail" id="detail-linlin">
+      <div class="sec-title">研究方向</div>
+      <ul class="sec-list">
+        <li>1. 睡眠节律与认知功能调控机制</li>
+        <li>2. 神经退行性疾病发病机制与药物干预</li>
+        <li>3. 儿童血液罕见病药物研究</li>
+      </ul>
+
+      <div class="sec-title">主持科研项目</div>
+      <ul class="sec-list">
+        <li>· 睡眠节律与认知功能研究（项目编号 QL2021-B17），校级重点项目，2021-09 立项，在研。已通过学校伦理审查委员会审查（伦理备案号：<b>QK-EC-2022-114</b>）</li>
+      </ul>
+
+      <div class="sec-title">代表性论文</div>
+      <ul class="sec-list">
+        <li class="paper-item">
+          <span class="p-title">《小样本睡眠节律干预对认知功能的短期影响》</span>
+          <span class="p-year">2020</span>
+        </li>
+        <li class="paper-item">
+          <span class="p-title">《昼夜节律紊乱模型中的记忆巩固损伤机制》</span>
+          <span class="p-year">2019</span>
+        </li>
+        <li class="paper-item">
+          <span class="p-title">《褪黑素受体激动剂在睡眠障碍治疗中的应用进展》</span>
+          <span class="p-year">2018</span>
+        </li>
+        <li class="paper-item">
+          <span class="p-title">《骨髓衰竭性疾病的早期生物标志物研究综述》</span>
+          <span class="p-year">2021</span>
+        </li>
+      </ul>
+
+      <div class="sec-title">联系方式</div>
+      <ul class="sec-list">
+        <li>电子邮箱：linlin@qzkj.edu.cn</li>
+      </ul>
+      <div style="margin-top:18px;text-align:right;">
+        <button class="dl-btn" data-flag="linlin-p" data-name="林霖的官方资料（师资队伍页）">📥 保存此页资料</button>
+      </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 李国华 -->
+  <div class="prof-card teacher-card">
+    <div class="prof-head">
+      <div class="prof-avatar" style="background:url('images/liguohua.jpg') center 20%/cover no-repeat;"></div>
+      <div>
+        <div class="prof-name">李国华</div>
+        <div class="prof-title">教授 · 化学化工学院 · 绿色催化与新材料</div>
+        <div class="prof-tags">
+          <span class="tag">绿色催化</span>
+          <span class="tag">多孔材料</span>
+          <span class="tag">能源材料</span>
+        </div>
+      </div>
+    </div>
+    <div class="tc-wrap">
+      <div class="tc-detail">
+      <div class="sec-title">研究方向</div>
+      <ul class="sec-list">
+        <li>1. 绿色催化与清洁化工过程</li>
+        <li>2. 多孔功能材料设计合成</li>
+        <li>3. 电催化能源转化</li>
+      </ul>
+      <div class="sec-title">主持科研项目</div>
+      <ul class="sec-list">
+        <li>· 生物质高值化绿色催化转化研究（省自然科学基金面上项目，2020-2023，在研）</li>
+      </ul>
+      <div class="sec-title">代表性论文</div>
+      <ul class="sec-list">
+        <li class="paper-item"><span class="p-title">《MOF基多孔材料在CO2捕集中的应用进展》</span><span class="p-year">2021</span></li>
+        <li class="paper-item"><span class="p-title">《单原子催化剂的绿色合成策略》</span><span class="p-year">2019</span></li>
+        <li class="paper-item"><span class="p-title">《生物质平台分子催化转化研究》</span><span class="p-year">2018</span></li>
+      </ul>
+      <div class="sec-title">联系方式</div>
+      <ul class="sec-list">
+        <li>电子邮箱：liguohua@qzkj.edu.cn</li>
+      </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- 周文斌 -->
+  <div class="prof-card teacher-card">
+    <div class="prof-head">
+      <div class="prof-avatar" style="background:url('images/zhouwb.jpg') center 20%/cover no-repeat;"></div>
+      <div>
+        <div class="prof-name">周文斌</div>
+        <div class="prof-title">教授 · 经济管理学院 · 区域经济与产业政策</div>
+        <div class="prof-tags">
+          <span class="tag">区域经济</span>
+          <span class="tag">产业政策</span>
+          <span class="tag">数字经济</span>
+        </div>
+      </div>
+    </div>
+    <div class="tc-wrap">
+      <div class="tc-detail">
+      <div class="sec-title">研究方向</div>
+      <ul class="sec-list">
+        <li>1. 区域经济协调发展</li>
+        <li>2. 产业政策评估</li>
+        <li>3. 数字经济与产业转型</li>
+      </ul>
+      <div class="sec-title">主持科研项目</div>
+      <ul class="sec-list">
+        <li>· 数字经济发展对区域产业升级的影响研究（省社科基金重点项目，2021-2023，在研）</li>
+      </ul>
+      <div class="sec-title">代表性论文</div>
+      <ul class="sec-list">
+        <li class="paper-item"><span class="p-title">《产业政策与区域创新效率：来自省级面板的证据》</span><span class="p-year">2021</span></li>
+        <li class="paper-item"><span class="p-title">《数字经济赋能制造业转型的机制研究》</span><span class="p-year">2019</span></li>
+        <li class="paper-item"><span class="p-title">《县域经济高质量发展的路径选择》</span><span class="p-year">2018</span></li>
+      </ul>
+      <div class="sec-title">联系方式</div>
+      <ul class="sec-list">
+        <li>电子邮箱：zhouwb@qzkj.edu.cn</li>
+      </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- 沈如梅 -->
+  <div class="prof-card teacher-card">
+    <div class="prof-head">
+      <div class="prof-avatar" style="background:url('images/shen-portrait.jpg') center 25%/cover no-repeat;"></div>
+      <div>
+        <div class="prof-name">沈如梅</div>
+        <div class="prof-title">教授 · 生命科学学院 · 生物化学与分子生物学</div>
+        <div class="prof-tags">
+          <span class="tag">植物逆境生物学</span>
+          <span class="tag">分子生物学</span>
+          <span class="tag">蛋白质组学</span>
+        </div>
+      </div>
+    </div>
+    <div class="tc-wrap">
+      <div class="tc-detail">
+      <div class="sec-title">研究方向</div>
+      <ul class="sec-list">
+        <li>1. 植物逆境响应的分子机制</li>
+        <li>2. 作物抗逆基因挖掘与利用</li>
+        <li>3. 蛋白质组学技术开发</li>
+      </ul>
+      <div class="sec-title">主持科研项目</div>
+      <ul class="sec-list">
+        <li>· 干旱胁迫下作物根系应答的蛋白质组学研究（国家自然科学基金面上项目，2020-2023，在研）</li>
+      </ul>
+      <div class="sec-title">代表性论文</div>
+      <ul class="sec-list">
+        <li class="paper-item"><span class="p-title">《植物逆境蛋白质组学研究进展》</span><span class="p-year">2021</span></li>
+        <li class="paper-item"><span class="p-title">《作物抗旱基因的挖掘与功能验证》</span><span class="p-year">2019</span></li>
+        <li class="paper-item"><span class="p-title">《逆境信号转导中的蛋白修饰》</span><span class="p-year">2018</span></li>
+      </ul>
+      <div class="sec-title">联系方式</div>
+      <ul class="sec-list">
+        <li>电子邮箱：shenrm@qzkj.edu.cn</li>
+      </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  青州科技大学 · 师资队伍<br>
+  <a href="school-website.html">返回官网首页</a><br>
+  <span style="font-size:10px;">【解谜游戏】本页面为架空虚构内容，与现实无关</span>
+</footer>
+
+<!-- ==================== 论文详情弹层（致谢藏在详情正文中：女儿动机线索） ==================== -->
+<div class="ack-mask" id="ack-mask">
+  <div class="ack-paper">
+    <div class="paper-t" id="paper-title"></div>
+    <div class="paper-meta" id="paper-meta"></div>
+    <div class="sec-title">摘要</div>
+    <p class="paper-abs" id="paper-abs"></p>
+    <p class="paper-kw" id="paper-kw"></p>
+    <button class="ack-view" id="ack-view-btn" style="display:none;">查看致谢</button>
+    <div class="paper-ack-sec" id="paper-ack-sec" style="display:none;">
+      <div class="sec-title">致谢</div>
+      <p class="ack-line">谨以此文献给我的女儿小满。</p>
+      <p class="ack-line">你走之后，爸爸没有一天不在想你。</p>
+      <p class="ack-line">你总说药太苦。爸爸的口袋里，到现在还留着一颗没送出去的糖。</p>
+      <p class="ack-line">爸爸答应你的事，一定会做到。</p>
+    </div>
+    <button class="ack-close" id="ack-close">收起</button>
+  </div>
+</div>
+
+<script>
+(function() {
+  'use strict';
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+
+
+  // 论文详情：整行可点开弹层。2021 综述的详情里藏着致谢——女儿动机线索（隐藏结局 D 的钥匙）
+  const PAPERS = [
+    { title: '《小样本睡眠节律干预对认知功能的短期影响》',
+      meta: '《中国临床药理学杂志》2020 年 36 卷 12 期',
+      abs: '通过小样本受控实验，考察短期睡眠节律干预对青年受试者注意力与记忆任务表现的影响，为节律干预方案的进一步优化提供数据支持。',
+      kw: '关键词：睡眠节律；认知功能；干预研究' },
+    { title: '《昼夜节律紊乱模型中的记忆巩固损伤机制》',
+      meta: '《神经解剖学杂志》2019 年 35 卷 4 期',
+      abs: '构建昼夜节律紊乱动物模型，系统考察记忆巩固相关脑区的电生理与分子变化，探讨节律紊乱导致记忆损伤的可能机制。',
+      kw: '关键词：昼夜节律；记忆巩固；损伤机制' },
+    { title: '《褪黑素受体激动剂在睡眠障碍治疗中的应用进展》',
+      meta: '《国际药学研究杂志》2018 年 45 卷 8 期',
+      abs: '综述褪黑素受体激动剂的作用机制与临床研究进展，分析其在入睡困难、节律紊乱等睡眠障碍中的疗效与安全性证据。',
+      kw: '关键词：褪黑素受体激动剂；睡眠障碍；临床应用' },
+    { title: '《骨髓衰竭性疾病的早期生物标志物研究综述》',
+      meta: '《中华血液学杂志》2021 年 42 卷 9 期',
+      abs: '综述骨髓衰竭类疾病早期生物标志物的研究进展。此类疾病起病隐匿，早期极易漏诊，敏感生物标志物的发现对改善预后具有关键意义。',
+      kw: '关键词：骨髓衰竭；生物标志物；早期诊断',
+      ack: true }
+  ];
+  const mask = document.getElementById('ack-mask');
+  const ackBtn = document.getElementById('ack-view-btn');
+  const ackSec = document.getElementById('paper-ack-sec');
+  document.querySelectorAll('#detail-linlin .paper-item').forEach((li, i) => {
+    if (!PAPERS[i]) return;
+    li.addEventListener('click', () => {
+      const p = PAPERS[i];
+      document.getElementById('paper-title').textContent = p.title;
+      document.getElementById('paper-meta').textContent = p.meta;
+      document.getElementById('paper-abs').textContent = p.abs;
+      document.getElementById('paper-kw').textContent = p.kw;
+      // 致谢：先只露出「查看致谢」按钮，点击才展开正文（并计入女儿线索）
+      ackBtn.style.display = p.ack ? 'block' : 'none';
+      ackSec.style.display = 'none';
+      mask.classList.add('show');
+    });
+  });
+  ackBtn.addEventListener('click', () => {
+    lsSet('qgt-clue-daughter', '1');
+    ackBtn.style.display = 'none';
+    ackSec.style.display = 'block';
+  });
+  document.getElementById('ack-close').addEventListener('click', () => {
+    mask.classList.remove('show');
+  });
+  mask.addEventListener('click', e => {
+    if (e.target === mask) {
+      mask.classList.remove('show');
+    }
+  });
+
+  console.log('《青科怪谈》—— 师资队伍页已就绪');
+})();
+</script>
+
+<!-- 共享证据系统：下载按钮 / 左下角调查笔记浮窗 / 威胁短信 -->
+<script src="qgt-ev-panel.js"></script>
+</body>
+</html>

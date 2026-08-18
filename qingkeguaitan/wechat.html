@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>维信</title>
+<style>
+/* ==========================================================
+   维信（青科怪谈）· 微信网页版风格
+   左侧会话列表 + 右侧聊天窗口
+   夜梧会话为脚本化互动：点输入框自动填充陈伊文案 → 发送 → 正在输入 → 下一条
+   【解谜游戏】本页面为架空虚构内容
+   ========================================================== */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --wx-green: #2bb84a;
+  --wx-green-dark: #1e9e3f;
+  --wx-bubble-me: #95ec69;
+  --wx-bg: #ededed;
+  --wx-panel: #e7e7e7;
+  --wx-ink: #1c1c1e;
+  --wx-gray: #8e8e93;
+  --font-ios: -apple-system, "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+}
+
+html, body { height: 100%; }
+body {
+  font-family: var(--font-ios);
+  background: #d8d8d8;
+  color: var(--wx-ink);
+  font-size: 14px;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.wx-app {
+  max-width: 1080px; height: 100vh;
+  margin: 0 auto;
+  display: flex;
+  background: var(--wx-panel);
+  box-shadow: 0 0 40px rgba(0,0,0,0.18);
+}
+
+/* ========== 左侧会话列表 ========== */
+.chat-list {
+  width: 300px; flex-shrink: 0;
+  background: var(--wx-panel);
+  display: flex; flex-direction: column;
+  border-right: 1px solid #d5d5d8;
+}
+.chat-list .cl-head {
+  height: 60px; display: flex; align-items: center; justify-content: center;
+  font-size: 16px; font-weight: 600;
+}
+.chat-list .cl-search {
+  margin: 0 12px 10px;
+  background: #dcdcdc; border-radius: 6px;
+  padding: 7px 12px; font-size: 13px; color: var(--wx-gray);
+  cursor: default;
+}
+.chat-item {
+  display: flex; align-items: center; gap: 12px;
+  padding: 12px 14px; cursor: pointer;
+  transition: background 0.15s;
+}
+.chat-item:hover { background: #dcdcdc; }
+.chat-item.active { background: #d4d4d4; }
+.c-avatar {
+  width: 44px; height: 44px; border-radius: 6px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 19px; font-weight: 700; color: #fff;
+}
+.av-yewu   { background: linear-gradient(135deg, #a78bfa, #6d28d9); }
+.av-yanyan { background: linear-gradient(135deg, #fb923c, #ea580c); }
+.av-class  { background: linear-gradient(135deg, #38bdf8, #0369a1); }
+.av-me     { background: linear-gradient(135deg, #34c759, #1e9e3f); }
+.c-main { flex: 1; min-width: 0; }
+.c-top { display: flex; align-items: center; justify-content: space-between; }
+.c-name { font-size: 15px; font-weight: 600; }
+.c-time { font-size: 11px; color: var(--wx-gray); }
+.c-preview {
+  font-size: 12px; color: var(--wx-gray); margin-top: 4px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  max-width: 170px;
+}
+.c-badge {
+  flex-shrink: 0; min-width: 18px; height: 18px; border-radius: 999px;
+  background: #ff3b30; color: #fff; font-size: 11px; font-weight: 700;
+  display: flex; align-items: center; justify-content: center; padding: 0 5px;
+}
+.cl-foot {
+  margin-top: auto; padding: 10px 16px;
+  font-size: 10px; color: #b0b0b5; text-align: center; line-height: 1.8;
+}
+
+/* ========== 右侧聊天窗口 ========== */
+.chat-main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.cm-head {
+  height: 60px; display: flex; align-items: center; justify-content: center;
+  font-size: 16px; font-weight: 600;
+  background: #f5f5f5; border-bottom: 1px solid #e2e2e2;
+  flex-shrink: 0;
+}
+.cm-msgs {
+  flex: 1; overflow-y: auto;
+  background: #f5f5f5;
+  padding: 18px 22px;
+}
+.cm-empty {
+  height: 100%; display: flex; align-items: center; justify-content: center;
+  color: var(--wx-gray); font-size: 14px;
+}
+
+/* 时间分隔条 */
+.time-pill {
+  text-align: center; font-size: 11px; color: var(--wx-gray);
+  margin: 16px 0 8px;
+}
+
+/* 消息气泡 */
+.msg { display: flex; margin: 14px 0; }
+/* 头像同时用于消息与「正在输入中」两处，选择器不限定 .msg 内 */
+.m-avatar {
+  width: 38px; height: 38px; border-radius: 6px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px; font-weight: 700; color: #fff;
+}
+.msg .m-col { max-width: 62%; margin-left: 10px; }
+.msg .m-name {
+  font-size: 11px; color: var(--wx-gray); margin-bottom: 4px;
+  display: none;
+}
+.msg .bubble {
+  background: #fff; padding: 10px 14px;
+  border-radius: 4px 10px 10px 10px;
+  font-size: 15px; line-height: 1.6; word-break: break-word;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+  white-space: pre-wrap;
+}
+.msg.me { flex-direction: row-reverse; }
+.msg.me .m-col { margin-left: 0; margin-right: 10px; }
+.msg.me .bubble {
+  background: var(--wx-bubble-me);
+  border-radius: 10px 4px 10px 10px;
+}
+.msg.group .m-name { display: block; }
+.msg .msg-anim { animation: msg-in 0.3s ease; }
+@keyframes msg-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* 语音气泡：点击=播放（素材待接入，先做播放动画占位）；转文字为独立按钮 */
+.voice-bubble {
+  display: flex; align-items: center; gap: 8px;
+  min-width: 110px; cursor: pointer;
+}
+.voice-bubble .v-icon { font-size: 18px; }
+.voice-bubble.playing .v-icon { animation: v-wave 0.9s ease-in-out infinite; }
+@keyframes v-wave {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.25); }
+}
+.voice-bubble .v-len { font-size: 13px; color: #555; }
+.voice-actions { margin-top: 8px; }
+.voice-actions .v-trans-btn {
+  font-size: 12px; color: #576b95; background: none; border: none;
+  cursor: pointer; padding: 0; font-family: var(--font-ios);
+}
+.voice-transcript {
+  display: none; margin-top: 8px; padding: 8px 12px;
+  background: #f0f0f0; border-left: 3px solid #c9c9c9;
+  font-size: 13px; color: #555; line-height: 1.7;
+  border-radius: 0 8px 8px 0;
+}
+
+/* 正在输入中 */
+.typing { display: flex; margin: 14px 0; }
+.typing .t-dots {
+  background: #fff; padding: 12px 16px; border-radius: 4px 10px 10px 10px;
+  display: flex; gap: 5px; margin-left: 10px;
+}
+.typing .t-dots i {
+  width: 7px; height: 7px; border-radius: 50%; background: #b9b9c3;
+  animation: t-bounce 1.2s infinite;
+}
+.typing .t-dots i:nth-child(2) { animation-delay: 0.15s; }
+.typing .t-dots i:nth-child(3) { animation-delay: 0.3s; }
+@keyframes t-bounce {
+  0%, 60%, 100% { transform: translateY(0); opacity: 0.5; }
+  30% { transform: translateY(-5px); opacity: 1; }
+}
+
+/* ========== 输入区 ========== */
+.cm-input {
+  flex-shrink: 0; background: #f5f5f5;
+  border-top: 1px solid #e2e2e2;
+  padding: 10px 16px 14px;
+  display: flex; align-items: flex-end; gap: 10px;
+}
+.cm-input.hidden { display: none; }
+.cm-input textarea {
+  flex: 1; height: 84px; resize: none;
+  border: none; outline: none;
+  font-family: var(--font-ios); font-size: 15px; line-height: 1.6;
+  background: transparent; color: var(--wx-ink);
+  cursor: pointer;
+}
+.cm-input textarea::placeholder { color: #b0b0b5; }
+.cm-input .send-btn {
+  border: none; background: var(--wx-green); color: #fff;
+  width: 74px; height: 34px; border-radius: 6px;
+  font-size: 14px; font-weight: 600; cursor: pointer;
+  font-family: var(--font-ios);
+  opacity: 0.5; pointer-events: none;
+  transition: opacity 0.15s, background 0.15s;
+}
+.cm-input .send-btn.ready { opacity: 1; pointer-events: auto; cursor: pointer; }
+.cm-input .send-btn.ready:hover { background: var(--wx-green-dark); }
+
+/* 点击回复呼吸提示 */
+.cm-input.reply-wait textarea::placeholder { color: var(--wx-green); }
+.cm-input.reply-wait { animation: reply-breathe 2s ease-in-out infinite; }
+@keyframes reply-breathe {
+  0%, 100% { background: #f5f5f5; }
+  50% { background: #eaf7ee; }
+}
+
+/* 移动端：列表缩窄 */
+@media (max-width: 720px) {
+  .chat-list { width: 96px; }
+  .chat-list .cl-search, .c-preview, .c-time, .c-top .c-name { display: none; }
+  .chat-item { justify-content: center; padding: 12px 0; }
+  .chat-list .cl-head { font-size: 13px; }
+}
+</style>
+</head>
+<body>
+<div class="wx-app">
+
+  <!-- 会话列表 -->
+  <div class="chat-list">
+    <div class="cl-head">维信</div>
+    <div class="cl-search">🔍 搜索</div>
+    <div id="chat-list-box"></div>
+    <div class="cl-foot">【解谜游戏】本页面为架空虚构内容，与现实无关</div>
+  </div>
+
+  <!-- 聊天窗口 -->
+  <div class="chat-main">
+    <div class="cm-head" id="cm-title">维信</div>
+    <div class="cm-msgs" id="cm-msgs"></div>
+    <div class="cm-input" id="cm-input">
+      <textarea id="msg-input" placeholder="发消息…" readonly></textarea>
+      <button class="send-btn" id="send-btn">发送</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+(function() {
+  'use strict';
+
+  // ════════════════════════════════════════════════════
+  // 本地存储键（与 index.html / forum.html 共用）
+  // ════════════════════════════════════════════════════
+  const K_STEP    = 'qgt-wechat-step';      // 夜梧脚本进度 0~5
+  const K_TRIG    = 'qgt-wechat-triggered'; // 论坛帖20触发横幅
+  const K_UNREAD  = 'qgt-wechat-unread';    // 手机维信红点
+  const K_DONE    = 'qgt-wechat-done';      // 对话完成→锁屏时间推进
+  const K_ALBUM   = 'qgt-album-open';       // 相册解锁
+
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+
+  let step = parseInt(lsGet(K_STEP) || '0', 10) || 0;
+  const triggered = lsGet(K_TRIG) === '1';
+  const $ = id => document.getElementById(id);
+
+  // ════════════════════════════════════════════════════
+  // 数据：三段会话
+  // ════════════════════════════════════════════════════
+  const AVATARS = {
+    yewu:   { cls: 'av-yewu',   ch: '梧' },
+    yanyan: { cls: 'av-yanyan', ch: '妍' },
+    cls:    { cls: 'av-class',  ch: '班' },
+    me:     { cls: 'av-me',     ch: '陈' }
+  };
+
+  // 陈伊-夜梧 历史（5/17 面谈为线下，聊天只留约饭与当晚复盘；5/19 台词为备忘录1「夜梧说得对」出处）
+  const HIST_YEWU = [
+    { d: '04-20', t: '12:31', who: 'yewu', text: '中午吃什么，解剖课要饿死了😭' },
+    { d: '04-20', t: '12:33', who: 'me',   text: '北苑一楼特色拉面' },
+    { d: '04-20', t: '12:34', who: 'yewu', text: '占座占座！' },
+    { d: '05-17', t: '11:18', who: 'me',   text: '中午一起吃饭？有点事想问你' },
+    { d: '05-17', t: '11:20', who: 'yewu', text: '好呀，南苑食堂老位置' },
+    { d: '05-17', t: '22:05', who: 'yewu', text: '你还好吗？' },
+    { d: '05-17', t: '22:07', who: 'yewu', text: '还是那句话，晚上别一个人去笃行楼那边' },
+    { d: '05-17', t: '22:08', who: 'yewu', text: '还有，上个月我值夜班路过创新楼，三楼有动静，那个楼层早没人用了。你别不当回事' },
+    { d: '05-17', t: '22:10', who: 'me',   text: '我知道，我没事' },
+    { d: '05-17', t: '22:12', who: 'yewu', text: '妍妍不是那种不打招呼就消失的人。有需要随时叫我，凌晨也行' },
+    { d: '05-19', t: '21:33', who: 'yewu', text: '妍妍有消息吗' },
+    { d: '05-19', t: '21:34', who: 'me',   text: '没有。她妈妈也说没回家' },
+    { d: '05-19', t: '21:36', who: 'yewu', text: '学校知道的多，学生知道的少。论坛上学生还能说真话，官网是学校唯一必须公开的东西' },
+    { d: '05-19', t: '21:37', who: 'yewu', text: '你要查，两头都别放过' },
+    { d: '05-19', t: '21:39', who: 'me',   text: '嗯，我在看' }
+  ];
+
+  // 夜梧新消息脚本（3 段爆发 + 2 次玩家回复节点）
+  const SCRIPT = {
+    bursts: [
+      { time: '23:52', msgs: [
+        '睡了吗？今天查妍妍的事，有点睡不着',
+        '我今天又去问了我们院李师姐，就是之前提过的在药理实验室待过的那个',
+        '她说创新楼三楼那间屋子的钥匙，实验中心有登记，取用记录写的是"医学院课题组"，搬东西进去的时间是五一前后',
+        '还有那个招募海报，师姐说她上学期末在笃行楼后门那边见过，四月底还在，五月初某天就全被撕了',
+        '你那边有什么发现吗？'
+      ]},
+      { time: '00:05', msgs: [
+        '只剩二维码？……撕的人像故意留的',
+        '码先别扫，我总觉得不对',
+        '先换个方向。妍妍以前不是常年在论坛发帖吗？她要是真报名了，帖子里肯定留下过什么',
+        '你登她的账号看看，用她的名字就行',
+        '密码她说过，她所有账号密码都是自己生日',
+        '今年她生日咱还拍照了，你找找'
+      ]},
+      { time: '00:13', msgs: [
+        '嗯。今晚我不睡了，有发现随时说',
+        '你也是，别一个人硬撑'
+      ]}
+    ],
+    replies: [
+      { time: '00:02', text: '有。有个帖子说，5月11号晚上十一点多，在笃行楼后门看到过一个女生。\n海报的存档帖我也翻出来了。被人撕得只剩"招募"两个字，还留了个二维码。当年就有人拿这个去问过实验中心，人家说查无此项目。' },
+      { time: '00:12', text: '好，我找找照片' }
+    ]
+  };
+
+  // 阶段二：整改报告解锁后（学校=被蒙蔽方；陈伊引入备忘录调查板）
+  const S2 = {
+    bursts: [
+      { time: '00:42', msgs: ['查到了吗？你一晚上没回我消息。'] },
+      { time: '00:48', msgs: [
+        '林霖？我大二选修过他的课，讲得特别好，从不点名。',
+        '……怎么会是他。你先别急，听我说。',
+        '学校八成也被蒙在鼓里。别去学校闹，闹了只会打草惊蛇。',
+        '要救妍妍，就得把证据收集齐，直接走校外的举报渠道。'
+      ]},
+      { time: '00:53', msgs: [
+        '你要不去学校官网搜搜他？',
+        '时间紧迫，咱抓紧查查。',
+        '我这边也去问问李师姐，有消息随时说。'
+      ]}
+    ],
+    replies: [
+      { time: '00:45', text: '查到了。她根本没请假回家。\n学校信息公开里有份实验室自查整改报告，她是"睡眠节律与认知功能研究"的受试者，5月10号就交了退出申请，可课题组的记录里一直没有处理结果。\n项目负责人叫林霖，药理学系的教授。' },
+      { time: '00:51', text: '放心，我把我能想到的疑点都记在备忘录里了，一条一条查。' }
+    ]
+  };
+
+  // 阶段三：八条证据集齐后（引导校外举报）
+  const S3 = {
+    burst: { time: '01:05', msgs: [
+      '都齐了吗？',
+      '好。别拖了。学校官网页脚有"教育系统监督举报平台"，那是省教育厅的校外渠道。',
+      '把证据整理进举报材料，附件一条都别漏。我陪你去。'
+    ]}
+  };
+
+  // 陈伊-妍妍 历史（与四条备忘录严格对应）
+  const HIST_YANYAN = [
+    { d: '04-15', t: '19:22', who: 'yanyan', text: '到宿舍没？帮我带个饼，回来转你💰' },
+    { d: '04-15', t: '19:24', who: 'me',     text: '在路上了。加蛋吗' },
+    { d: '04-15', t: '19:26', who: 'yanyan', text: '加！' },
+    { d: '04-28', t: '21:47', who: 'yanyan', text: '这个月生活费又告急了😭 得想点办法' },
+    { d: '04-28', t: '21:50', who: 'me',     text: '先拿我的饭卡用，别硬撑' },
+    { d: '04-28', t: '21:52', who: 'yanyan', text: '那不行，老吃你的。我找找兼职' },
+    { d: '04-28', t: '21:53', who: 'yanyan', text: '我很喜欢一句诗：妙年能致身，陈力复安亲。等我以后赚了钱，第一件事就是把我妈接过来住' },
+    { d: '04-28', t: '21:55', who: 'me',     text: '好，我记下了。到时候去你家蹭饭' },
+    { d: '05-07', t: '22:35', who: 'me',     text: '十一点了，你人呢' },
+    { d: '05-07', t: '22:41', who: 'yanyan', text: '帮老师做点事，马上回，别留门哈' },
+    { d: '05-07', t: '22:42', who: 'me',     text: '什么老师这么晚找你' },
+    { d: '05-07', t: '22:45', who: 'yanyan', text: '有报酬的，回头跟你说😉' },
+    { d: '05-08', t: '22:38', who: 'me',     text: '又没回？' },
+    { d: '05-08', t: '23:02', who: 'yanyan', text: '回了回了，累死，睡💤' },
+    { d: '05-09', t: '21:58', who: 'me',     text: '今天还去？' },
+    { d: '05-09', t: '22:14', who: 'yanyan', text: '嗯……去' },
+    { d: '05-11', t: '23:42', who: 'yanyan', type: 'voice', len: '15″',
+      transcript: '陈伊，我可能不该签那个……算了，没事。你早点睡。' },
+    { d: '05-12', t: '08:16', who: 'yanyan', text: '我昨天说梦话呢，别当真' },
+    { d: '05-12', t: '09:03', who: 'me',     text: '你昨晚在哪？' },
+    { d: '05-13', t: '20:15', who: 'me',     text: '群里说你病假回家了？？怎么回事' },
+    { d: '05-14', t: '23:31', who: 'me',     text: '看到回我一下' },
+    { d: '05-17', t: '13:26', who: 'me',     text: '你妈妈说你没回家。你到底在哪' },
+    { d: '05-20', t: '03:00', who: 'yanyan', text: '好黑，我好害怕' },
+    { d: '05-20', t: '03:02', who: 'me',     text: '你在哪？！' },
+    { d: '05-20', t: '03:03', who: 'me',     text: '电话怎么是关机？？' },
+    { d: '05-20', t: '03:11', who: 'me',     text: '求你了，回我一句' }
+  ];
+
+  // 班级群：计算机2102班通知群
+  const HIST_CLASS = [
+    { d: '05-13', t: '10:02', who: 'cls', name: '辅导员', text: '【通知】柳妍妍同学因身体原因请假返乡休养，暂不参加近两周教学活动。请同学们不传谣、不信谣，勿在网络上讨论。' },
+    { d: '05-13', t: '10:15', who: 'cls', name: '王悦', text: '收到' },
+    { d: '05-13', t: '10:16', who: 'cls', name: '李涛', text: '收到' },
+    { d: '05-13', t: '11:02', who: 'cls', name: '周倩', text: '妍妍病假了？前两天不还好好的吗' },
+    { d: '05-13', t: '11:10', who: 'cls', name: '李涛', text: '不清楚，别在群里说' },
+    { d: '05-15', t: '08:30', who: 'cls', name: '班长', text: '【通知】下周一下午查宿舍卫生，各位提前整理' }
+  ];
+
+  const CHATS = [
+    { id: 'yewu',   name: '夜梧',   hist: HIST_YEWU },
+    { id: 'yanyan', name: '妍妍',   hist: HIST_YANYAN },
+    { id: 'cls',    name: '计算机2002班通知群', group: true, hist: HIST_CLASS }
+  ];
+
+  // ════════════════════════════════════════════════════
+  // 渲染
+  // ════════════════════════════════════════════════════
+  const msgsEl = $('cm-msgs');
+  const inputBox = $('cm-input');
+  const inputEl = $('msg-input');
+  const sendBtn = $('send-btn');
+  let currentChat = 'yewu';
+  let pendingTimers = [];
+
+  function clearTimers() {
+    pendingTimers.forEach(t => clearTimeout(t));
+    pendingTimers = [];
+  }
+  function later(fn, ms) { pendingTimers.push(setTimeout(fn, ms)); }
+
+  function scrollBottom() { msgsEl.scrollTop = msgsEl.scrollHeight; }
+
+  function avatarHTML(who, ch) {
+    const a = AVATARS[who] || { cls: 'av-me', ch: '陈' };
+    return '<div class="m-avatar ' + a.cls + '">' + (ch || a.ch) + '</div>';
+  }
+
+  function addPill(text) {
+    const p = document.createElement('div');
+    p.className = 'time-pill';
+    p.textContent = text;
+    msgsEl.appendChild(p);
+    scrollBottom();
+  }
+
+  function addBubble(who, text, opts) {
+    opts = opts || {};
+    const me = who === 'me';
+    const div = document.createElement('div');
+    div.className = 'msg' + (me ? ' me' : '');
+    if (opts.group) div.className += ' group';
+    let inner;
+    if (opts.voice) {
+      inner = '<div class="bubble msg-anim">' +
+        '<div class="voice-bubble"><span class="v-icon">🔊</span><span class="v-len">' + opts.len + '</span></div>' +
+        '<div class="voice-actions"><button type="button" class="v-trans-btn">转文字</button></div>' +
+        '<div class="voice-transcript">' + opts.transcript + '</div>' +
+      '</div>';
+    } else {
+      inner = '<div class="bubble msg-anim">' + text + '</div>';
+    }
+    div.innerHTML =
+      avatarHTML(who) +
+      '<div class="m-col">' +
+        (opts.name ? '<div class="m-name">' + opts.name + '</div>' : '') +
+        inner +
+      '</div>';
+    msgsEl.appendChild(div);
+    if (opts.voice) {
+      const vb = div.querySelector('.voice-bubble');
+      const vt = div.querySelector('.voice-transcript');
+      const tb = div.querySelector('.v-trans-btn');
+      // 点击语音 = 播放真音频（15″）；再点一次 = 停止并复位
+      vb.addEventListener('click', () => {
+        if (!vb._audio) {
+          vb._audio = new Audio('audio/voice-yanyan.mp3');
+          vb._audio.addEventListener('ended', () => vb.classList.remove('playing'));
+        }
+        if (vb.classList.contains('playing')) {
+          vb.classList.remove('playing');
+          vb._audio.pause();
+          vb._audio.currentTime = 0;
+        } else {
+          vb.classList.add('playing');
+          vb._audio.play().catch(() => vb.classList.remove('playing'));
+        }
+      });
+      // 转文字为独立按钮：切换不滚动消息区
+      tb.addEventListener('click', () => {
+        const showing = vt.style.display === 'block';
+        vt.style.display = showing ? 'none' : 'block';
+        tb.textContent = showing ? '转文字' : '收起';
+      });
+    }
+    scrollBottom();
+    return div;
+  }
+
+  // 历史消息渲染：日期变化时插入日期条
+  function renderHist(list, group) {
+    let prevD = null;
+    list.forEach(m => {
+      if (m.d !== prevD) {
+        addPill('2022年' + parseInt(m.d.slice(0, 2), 10) + '月' + parseInt(m.d.slice(3), 10) + '日');
+        prevD = m.d;
+      }
+      if (m.type === 'voice') {
+        addBubble(m.who, '', { voice: true, len: m.len, transcript: m.transcript });
+      } else {
+        addBubble(m.who, m.text, { group: group, name: m.name });
+      }
+    });
+  }
+
+  // 脚本已发生部分的重放（按 step）
+  function renderScriptSoFar() {
+    if (step >= 1) {
+      addPill('05-21 ' + SCRIPT.bursts[0].time);
+      SCRIPT.bursts[0].msgs.forEach(t => addBubble('yewu', t));
+    }
+    if (step >= 2) {
+      addPill('05-21 ' + SCRIPT.replies[0].time);
+      addBubble('me', SCRIPT.replies[0].text);
+    }
+    if (step >= 3) {
+      addPill('05-21 ' + SCRIPT.bursts[1].time);
+      SCRIPT.bursts[1].msgs.forEach(t => addBubble('yewu', t));
+    }
+    if (step >= 4) {
+      addPill('05-21 ' + SCRIPT.replies[1].time);
+      addBubble('me', SCRIPT.replies[1].text);
+    }
+    if (step >= 5) {
+      addPill('05-21 ' + SCRIPT.bursts[2].time);
+      SCRIPT.bursts[2].msgs.forEach(t => addBubble('yewu', t));
+    }
+    // 阶段二
+    if (step >= 7) {
+      addPill('05-22 ' + S2.bursts[0].time);
+      S2.bursts[0].msgs.forEach(t => addBubble('yewu', t));
+    }
+    if (step >= 8) {
+      addPill('05-22 ' + S2.replies[0].time);
+      addBubble('me', S2.replies[0].text);
+    }
+    if (step >= 9) {
+      addPill('05-22 ' + S2.bursts[1].time);
+      S2.bursts[1].msgs.forEach(t => addBubble('yewu', t));
+    }
+    if (step >= 10) {
+      addPill('05-22 ' + S2.replies[1].time);
+      addBubble('me', S2.replies[1].text);
+    }
+    if (step >= 11) {
+      addPill('05-22 ' + S2.bursts[2].time);
+      S2.bursts[2].msgs.forEach(t => addBubble('yewu', t));
+    }
+    // 阶段三
+    if (step >= 13) {
+      addPill('05-22 ' + S3.burst.time);
+      S3.burst.msgs.forEach(t => addBubble('yewu', t));
+    }
+  }
+
+  // 正在输入中
+  function showTyping(ms) {
+    const t = document.createElement('div');
+    t.className = 'typing';
+    t.innerHTML = avatarHTML('yewu') + '<div class="t-dots"><i></i><i></i><i></i></div>';
+    msgsEl.appendChild(t);
+    scrollBottom();
+    return new Promise(resolve => {
+      later(() => { t.remove(); resolve(); }, ms);
+    });
+  }
+
+  // 逐条弹出爆发消息
+  async function revealBurst(burst, day) {
+    addPill(day + ' ' + burst.time);
+    for (const text of burst.msgs) {
+      addBubble('yewu', text);
+      await new Promise(r => later(r, 600));
+    }
+  }
+
+  function finishConversation() {
+    lsSet(K_DONE, '1');
+    lsSet(K_ALBUM, '1');
+    lsSet(K_UNREAD, '0');
+    resetInput();
+    renderChatList();
+  }
+
+  // 阶段二结束（不重复触发相册/时钟逻辑）
+  function finishStage2() {
+    lsSet(K_UNREAD, '0');
+    resetInput();
+    renderChatList();
+  }
+
+  // 八条证据是否集齐（阶段三触发条件；证据①任一页下载即计入）
+  function allEvidence() {
+    const linlin = lsGet('qgt-ev-linlin-p') === '1' || lsGet('qgt-ev-linlin-n') === '1';
+    const rest = ['qgt-ev-pijian', 'qgt-ev-dengji', 'qgt-ev-xunlou', 'qgt-ev-bingjia',
+      'qgt-ev-chugao', 'qgt-ev-qiujiu', 'qgt-ev-wang'].every(f => lsGet(f) === '1');
+    return linlin && rest;
+  }
+
+  // 输入框常态：一直存在；未到回复节点时点击/发送无效
+  function resetInput() {
+    inputBox.classList.remove('reply-wait');
+    sendBtn.classList.remove('ready');
+    inputEl.value = '';
+    inputEl.placeholder = '发消息…';
+  }
+
+  // 等待玩家回复节点
+  function awaitReply(idx) {
+    inputBox.classList.add('reply-wait');
+    inputEl.value = '';
+    inputEl.placeholder = '点击回复';
+    sendBtn.classList.remove('ready');
+  }
+
+  function setStep(n) {
+    step = n;
+    lsSet(K_STEP, String(n));
+  }
+
+  // 夜梧会话：按 step 续演
+  async function runYewuFlow() {
+    renderHist(HIST_YEWU, false);
+    if (!triggered) { resetInput(); return; } // 横幅未触发前：输入框存在但无效
+    renderScriptSoFar();
+    switch (step) {
+      case 0:
+        await showTyping(2000);
+        await revealBurst(SCRIPT.bursts[0], '05-21');
+        setStep(1);
+        awaitReply(0);
+        break;
+      case 1:
+        awaitReply(0);
+        break;
+      case 2:
+        await showTyping(2800);
+        await revealBurst(SCRIPT.bursts[1], '05-21');
+        setStep(3);
+        awaitReply(1);
+        break;
+      case 3:
+        awaitReply(1);
+        break;
+      case 4:
+        await showTyping(2200);
+        await revealBurst(SCRIPT.bursts[2], '05-21');
+        setStep(5);
+        finishConversation();
+        break;
+      case 5:
+        // 整改报告已解锁 → 进入阶段二；否则结束
+        if (lsGet('qgt-report-open') === '1') {
+          lsSet(K_UNREAD, '0');
+          renderChatList();
+          await showTyping(2600);
+          await revealBurst(S2.bursts[0], '05-22');
+          setStep(7);
+          awaitReply(0);
+        } else {
+          finishConversation();
+        }
+        break;
+      case 7:
+        awaitReply(0);
+        break;
+      case 8:
+        await showTyping(2400);
+        await revealBurst(S2.bursts[1], '05-22');
+        setStep(9);
+        awaitReply(1);
+        break;
+      case 9:
+        awaitReply(1);
+        break;
+      case 10:
+        await showTyping(2200);
+        await revealBurst(S2.bursts[2], '05-22');
+        setStep(11);
+        finishStage2();
+        break;
+      case 11:
+        // 证据集齐 → 阶段三：引导举报
+        if (allEvidence()) {
+          await showTyping(2600);
+          await revealBurst(S3.burst, '05-22');
+          setStep(13);
+        }
+        finishStage2();
+        break;
+      case 13:
+        finishStage2();
+        break;
+    }
+    scrollBottom();
+  }
+
+  // 当前回复节点（阶段一/阶段二）
+  function currentReply() {
+    if (step === 1) return { r: SCRIPT.replies[0], day: '05-21', next: 2 };
+    if (step === 3) return { r: SCRIPT.replies[1], day: '05-21', next: 4 };
+    if (step === 7) return { r: S2.replies[0], day: '05-22', next: 8 };
+    if (step === 9) return { r: S2.replies[1], day: '05-22', next: 10 };
+    return null;
+  }
+
+  // 输入框：点击自动填充陈伊预设文案（锁定不可改）
+  inputEl.addEventListener('click', () => {
+    const cr = currentReply();
+    if (!cr || inputEl.value) return;
+    inputEl.value = cr.r.text;
+    inputBox.classList.remove('reply-wait');
+    sendBtn.classList.add('ready');
+  });
+
+  sendBtn.addEventListener('click', () => {
+    const cr = currentReply();
+    if (!cr || !inputEl.value) return;
+    resetInput();
+    addPill(cr.day + ' ' + cr.r.time);
+    addBubble('me', cr.r.text);
+    setStep(cr.next);
+    // 发送后：正在输入 → 下一段爆发
+    (async () => {
+      await showTyping(cr.next === 2 ? 2800 : 2400);
+      if (cr.next === 2) {
+        await revealBurst(SCRIPT.bursts[1], '05-21');
+        setStep(3);
+        awaitReply(1);
+      } else if (cr.next === 4) {
+        await revealBurst(SCRIPT.bursts[2], '05-21');
+        setStep(5);
+        finishConversation();
+      } else if (cr.next === 8) {
+        await revealBurst(S2.bursts[1], '05-22');
+        setStep(9);
+        awaitReply(1);
+      } else { // 10 → 阶段二收尾
+        await revealBurst(S2.bursts[2], '05-22');
+        setStep(11);
+        finishStage2();
+      }
+    })();
+  });
+
+  // ════════════════════════════════════════════════════
+  // 会话列表
+  // ════════════════════════════════════════════════════
+  function yewuPreview() {
+    if (!triggered) return '嗯，我在看';
+    if (step === 0) return '睡了吗？今天查妍妍的事，有点睡不着';
+    if (step >= 13) return '把证据整理进举报材料，附件一条都别漏';
+    if (step >= 8) return '时间紧迫，咱抓紧查查';
+    if (step >= 7) return '……怎么会是他。你先别急，听我说';
+    if (step === 5) {
+      return lsGet('qgt-report-open') === '1' ? '查到了吗？你一晚上没回我消息' : '你也是，别一个人硬撑';
+    }
+    return '你那边有什么发现吗？';
+  }
+
+  function renderChatList() {
+    const unread = lsGet(K_UNREAD) === '1';
+    const items = [
+      { id: 'yewu', name: '夜梧', av: 'av-yewu', ch: '梧', time: '05-21',
+        preview: yewuPreview(), badge: unread ? 1 : 0 },
+      { id: 'yanyan', name: '妍妍', av: 'av-yanyan', ch: '妍', time: '05-20',
+        preview: '好黑，我好害怕', badge: 0 },
+      { id: 'cls', name: '计算机2102班通知群', av: 'av-class', ch: '班', time: '05-15',
+        preview: '【通知】下周一下午查宿舍卫生，各位提前整理', badge: 0 }
+    ];
+    $('chat-list-box').innerHTML = items.map(it =>
+      '<div class="chat-item' + (it.id === currentChat ? ' active' : '') + '" data-chat="' + it.id + '">' +
+        '<div class="c-avatar ' + it.av + '">' + it.ch + '</div>' +
+        '<div class="c-main">' +
+          '<div class="c-top"><span class="c-name">' + it.name + '</span><span class="c-time">' + it.time + '</span></div>' +
+          '<div class="c-preview">' + it.preview + '</div>' +
+        '</div>' +
+        (it.badge ? '<span class="c-badge">' + it.badge + '</span>' : '') +
+      '</div>'
+    ).join('');
+    $('chat-list-box').querySelectorAll('.chat-item').forEach(el => {
+      el.addEventListener('click', () => openChat(el.dataset.chat));
+    });
+  }
+
+  function openChat(id) {
+    clearTimers();
+    currentChat = id;
+    msgsEl.innerHTML = '';
+    const chat = CHATS.find(c => c.id === id);
+    $('cm-title').textContent = chat.name;
+    resetInput();
+    if (id === 'yewu') {
+      runYewuFlow();
+    } else {
+      renderHist(chat.hist, chat.group);
+      // 妍妍与班级群：输入框存在但无效（沉默就是她的结局）
+      resetInput();
+    }
+    renderChatList();
+    scrollBottom();
+  }
+
+  // ════════════════════════════════════════════════════
+  // 初始化
+  // ════════════════════════════════════════════════════
+  renderChatList();
+  openChat('yewu');
+
+  // 其他标签页完成对话时（storage 事件）同步列表红点
+  window.addEventListener('storage', e => {
+    if (e.key === K_UNREAD) renderChatList();
+  });
+
+  console.log('《青科怪谈》—— 维信已就绪（互动脚本聊天）');
+})();
+</script>
+<!-- 共享证据系统：下载按钮 / 左下角调查笔记浮窗 / 威胁短信 -->
+<script src="qgt-ev-panel.js"></script>
+</body>
+</html>
